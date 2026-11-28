@@ -35,12 +35,12 @@ button{background:var(--navy);color:#fff}button:disabled{opacity:.6;cursor:wait}
 </form>
 <script>
 (function(){
-const ACL=[{"x": 0, "w": "ySocJm2i7eNNs/KMC2OZr4q5vgGaZkmIScFMUtukp5Wd0EFsRsYpRra9OsWgzisjTySrAWUS5WBuFeAR"}], SALT="Rdpv2NzOHLLnf8ECo3symw==", ITER=250000, VER="20261128094731", WA="5531997007005", OPENK="4sUJ60cnUkrTFSXdc6RG8p8f89JH0A6Nmkwxuuc1VjM=";
+const ACL=[{"x": 0, "w": "sAFWdaQDE9UMvQ2XDMx3BaFvzRZdm+gzdgEAzvZMKEsOkUDIeV4zrwHcxPIFSXZzi69x6CiCylTcFi/B"}], SALT="Rdpv2NzOHLLnf8ECo3symw==", ITER=250000, VER="20261128141639", WA="5531997007005", OPENK="4sUJ60cnUkrTFSXdc6RG8p8f89JH0A6Nmkwxuuc1VjM=";
 const u8=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)), te=new TextEncoder();
 const norm=t=>{let d=(t||'').replace(/\D/g,'');if(d.length>=12&&d.startsWith('55'))d=d.slice(2);d=d.replace(/^0+/,'');if(d.length===10&&'6789'.includes(d[2]))d=d.slice(0,2)+'9'+d.slice(2);return d;};
 const fmt=n=>n.length>=10?'('+n.slice(0,2)+') '+n.slice(2,-4)+'-'+n.slice(-4):n;
 const f=document.getElementById('f'),tel=document.getElementById('tel'),bt=document.getElementById('bt'),msg=document.getElementById('msg'),wa=document.getElementById('wa');
-const bin=fetch('oasis.bin?v='+VER).then(r=>{if(!r.ok)throw new Error('oasis.bin');return r.arrayBuffer();});bin.catch(()=>{});
+const bin=(async()=>{const r0=await fetch('oasis.bin?v='+VER);if(r0.ok)return r0.arrayBuffer();const parts=[];for(let k=1;;k++){const r=await fetch('oasis_'+k+'.bin?v='+VER);if(!r.ok){if(k===1)throw new Error('oasis.bin');break;}parts.push(new Uint8Array(await r.arrayBuffer()));}const out=new Uint8Array(parts.reduce((a,p)=>a+p.length,0));let o=0;for(const p of parts){out.set(p,o);o+=p.length;}return out.buffer;})();bin.catch(()=>{});
 async function masterKey(n){
   const base=await crypto.subtle.importKey('raw',te.encode(n),'PBKDF2',false,['deriveKey']);
   const k=await crypto.subtle.deriveKey({name:'PBKDF2',salt:u8(SALT),iterations:ITER,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt']);
