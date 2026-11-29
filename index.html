@@ -35,7 +35,7 @@ button{background:var(--navy);color:#fff}button:disabled{opacity:.6;cursor:wait}
 </form>
 <script>
 (function(){
-const ACL=[{"x": 1796214918621, "w": "1ymscWuFVQFTQouYNpSXwjRL5fIP5VWFa7FGm4qYig3Kz2LOjmdVPaB3Mat7TgyF02HlG/L160H3wQeW"}, {"x": 0, "w": "gbc/9fy027R1e0zG3B3e7e5gXFMk9EM5JG+3+W6QNJ8BPqktTlPWMrSB+UuDGnDaxdJ3/T1ZDoFRi9Mp"}], SALT="Rdpv2NzOHLLnf8ECo3symw==", ITER=250000, VER="20261129093519", WA="5531997007005", OPENK="";
+const ACL=[{"x": 0, "w": "mZXN+dtIxmuMrZbVAxnW+1En4lZbCrs0lopvno8XsLU1Hyi/k1uyZbgi4Tu97IVVIup3EVOhvpI432tq"}, {"x": 1796214918621, "w": "zlk6eZNwbO+SNM3I/1Dygo7UtHrR/sCGsSwINVvME64BpZjFeEdD2vloUCEZsqO549nTxTuarKb11oVt"}], SALT="cvbqLcK+9r3M3oGqbFSZSg==", ITER=250000, VER="20261129093820", WA="5531997007005", OPENK="";
 const u8=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)), te=new TextEncoder();
 const norm=t=>{let d=(t||'').replace(/\D/g,'');if(d.length>=12&&d.startsWith('55'))d=d.slice(2);d=d.replace(/^0+/,'');if(d.length===10&&'6789'.includes(d[2]))d=d.slice(0,2)+'9'+d.slice(2);return d;};
 const fmt=n=>n.length>=10?'('+n.slice(0,2)+') '+n.slice(2,-4)+'-'+n.slice(-4):n;
