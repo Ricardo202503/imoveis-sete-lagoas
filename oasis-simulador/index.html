@@ -35,7 +35,7 @@ button{background:var(--navy);color:#fff}button:disabled{opacity:.6;cursor:wait}
 </form>
 <script>
 (function(){
-const ACL=[{"x": 0, "w": "dTp4ZXsx1Q/NrlN3THqEVxcTE7SH4PWtAfk1gQoigtBksyxYSxpwhi69s77GzIMzWCiw0UEeIFd/hCFF"}], SALT="hkgmSvV0JoDAQr7SWOHyIw==", ITER=250000, VER="20261129155722", WA="5531997007005", OPENK="";
+const ACL=[{"x": 0, "w": "M8fmqdmm2vgfaWFYv4lOBeg8iecA7AYCBKrvwY+MD5nRoQ+HiEc9JAYbbPWBkxJpA+jaO4+D/vNUQLAo"}, {"x": 1796414583158, "w": "PedBb6tJLsxY/alY3/LsWv3qRE9a4iWPAJjzCzdYKs8c9e9Fqp6BmeIuDbfiXr1Q303RU1Do1eV9ZGDX"}], SALT="hkgmSvV0JoDAQr7SWOHyIw==", ITER=250000, VER="20261201171833", WA="5531997007005", OPENK="";
 const u8=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)), te=new TextEncoder();
 const norm=t=>{let d=(t||'').replace(/\D/g,'');if(d.length>=12&&d.startsWith('55'))d=d.slice(2);d=d.replace(/^0+/,'');if(d.length===10&&'6789'.includes(d[2]))d=d.slice(0,2)+'9'+d.slice(2);return d;};
 const fmt=n=>n.length>=10?'('+n.slice(0,2)+') '+n.slice(2,-4)+'-'+n.slice(-4):n;
@@ -48,9 +48,14 @@ async function masterKey(n){
   for(const it of ACL){const b=u8(it.w);let raw;
     try{raw=new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12),additionalData:te.encode(String(it.x))},k,b.slice(12)));}catch(e){continue;}
     if(it.x&&Date.now()>it.x){expired=true;continue;}
-    return raw;}
+    return {raw:raw,x:it.x};}
   return expired?'expired':null;
 }
+/* Renovação automática (lado do cliente): cada acesso válido dentro do prazo estende o acesso neste aparelho por mais 7 dias. */
+const REN_MS=7*24*3600*1000,RK='cr88_ren';
+function renGet(n){try{const o=JSON.parse(localStorage.getItem(RK)||'null');if(o&&o.n===n&&o.k&&o.e>Date.now())return u8(o.k);}catch(e){}return null;}
+function renSet(n,raw){try{localStorage.setItem(RK,JSON.stringify({n:n,k:btoa(String.fromCharCode(...raw)),e:Date.now()+REN_MS}));}catch(e){}}
+function renClear(){try{localStorage.removeItem(RK);}catch(e){}}
 async function open_(raw){
   const key=await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['decrypt']);
   const b=new Uint8Array(await bin);
@@ -69,17 +74,28 @@ async function tryNum(t,silent){
   if(n.length<10){if(!silent)alert('Informe o número com DDD, ex.: (31) 99999-9999');return;}
   if(OPENK&&!silent){try{window.open('https://wa.me/'+WA+'?text='+encodeURIComponent('Olá, Ricardo! Acessei o Portfólio de Imóveis CR88. Meu WhatsApp: '+fmt(n)),'_blank','noopener');}catch(e){}}
   bt.disabled=true;bt.textContent='Verificando…';msg.style.display='none';
+  let viaRen=false;
   try{
-    const raw=OPENK?u8(OPENK):await masterKey(n);
-    if(!raw||raw==='expired'){
+    let raw=null,res=null;
+    if(OPENK){raw=u8(OPENK);}
+    else{
+      res=await masterKey(n);
+      if(res&&res!=='expired'){raw=res.raw;if(res.x)renSet(n,raw);else renClear();}
+      else{const rr=renGet(n);if(rr){raw=rr;viaRen=true;renSet(n,raw);}}
+    }
+    if(!raw){
+      renClear();
       try{localStorage.removeItem('cr88_tel');}catch(e){}
       if(!silent){msg.style.display='block';
-        document.getElementById('mt').textContent=raw==='expired'?'Seu acesso de 72 horas expirou.':'Número não autorizado.';
+        document.getElementById('mt').textContent=res==='expired'?'Seu acesso de 72 horas expirou.':'Número não autorizado.';
         wa.href='https://wa.me/'+WA+'?text='+encodeURIComponent('Olá, Ricardo! Solicito acesso ao Portfólio de Imóveis CR88. Meu WhatsApp: '+fmt(n));}
       bt.disabled=false;bt.textContent='Entrar';return;}
     try{localStorage.setItem('cr88_tel',n);}catch(e){}
     bt.textContent='Carregando portfólio…';await open_(raw);
-  }catch(e){bt.disabled=false;bt.textContent='Entrar';alert('Falha ao carregar. Verifique a conexão e tente novamente.');}
+  }catch(e){
+    bt.disabled=false;bt.textContent='Entrar';
+    if(viaRen&&e&&e.name==='OperationError'){renClear();try{localStorage.removeItem('cr88_tel');}catch(e2){}if(!silent){msg.style.display='block';document.getElementById('mt').textContent='Seu acesso expirou.';}return;}
+    alert('Falha ao carregar. Verifique a conexão e tente novamente.');}
 }
 f.addEventListener('submit',e=>{e.preventDefault();tryNum(tel.value,false);});
 let s=null;try{s=localStorage.getItem('cr88_tel');}catch(e){}
