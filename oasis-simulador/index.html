@@ -35,7 +35,7 @@ button{background:var(--navy);color:#fff}button:disabled{opacity:.6;cursor:wait}
 </form>
 <script>
 (function(){
-const ACL=[{"x": 0, "w": "tVaXEzVzy/QmzaELcpMH0/OT5x9uxKwGbxB8oxzF5swbj6oOBXQDBNo00RHViLFx7aHvwnrHFh5LmiOm"}], SALT="hkgmSvV0JoDAQr7SWOHyIw==", ITER=250000, VER="20261210140459", WA="5531997007005", OPENK="";
+const ACL=[{"x": 0, "w": "VNuqg0KjqptsYFGQX6KYUu+Lc+5oxANDEZPDmW1Sc77lpHgM3h9cna04fhH1SisuA6VdTad9+D8jZj88"}], SALT="hkgmSvV0JoDAQr7SWOHyIw==", ITER=250000, VER="20261210143038", WA="5531997007005", OPENK="";
 const u8=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)), te=new TextEncoder();
 const norm=t=>{let d=(t||'').replace(/\D/g,'');if(d.length>=12&&d.startsWith('55'))d=d.slice(2);d=d.replace(/^0+/,'');if(d.length===10&&'6789'.includes(d[2]))d=d.slice(0,2)+'9'+d.slice(2);return d;};
 const fmt=n=>n.length>=10?'('+n.slice(0,2)+') '+n.slice(2,-4)+'-'+n.slice(-4):n;
